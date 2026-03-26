@@ -37,6 +37,9 @@ Arguments passed: `$ARGUMENTS`
   "groups": {
     "<channelId>": { "requireMention": true, "allowFrom": [] }
   },
+  "guilds": {
+    "<guildId>": { "requireMention": false, "allowFrom": [] }
+  },
   "pending": {
     "<6-char-code>": {
       "senderId": "...", "chatId": "...",
@@ -105,6 +108,18 @@ Parse `$ARGUMENTS` (space-separated). If empty or unrecognized, show status.
 ### `group rm <channelId>`
 
 1. Read, `delete groups[<channelId>]`, write.
+
+### `guild add <guildId>` (optional: `--no-mention`, `--allow id1,id2`)
+
+1. Read (create default if missing).
+2. Initialize `guilds` object if absent.
+3. Set `guilds[<guildId>] = { requireMention: !hasFlag("--no-mention"),
+   allowFrom: parsedAllowList }`.
+4. Write.
+
+### `guild rm <guildId>`
+
+1. Read, `delete guilds?.[<guildId>]`, write.
 
 ### `set <key> <value>`
 

@@ -15,6 +15,7 @@ All state lives in `~/.claude/channels/discord/access.json`. The `/discord:acces
 | Default policy | `pairing` |
 | Sender ID | User snowflake (numeric, e.g. `184695080709324800`) |
 | Group key | Channel snowflake — not guild ID |
+| Guild key | Guild snowflake — allows all channels in the guild |
 | Config file | `~/.claude/channels/discord/access.json` |
 
 ## DM policies
@@ -56,6 +57,22 @@ With the default `requireMention: true`, the bot responds only when @mentioned o
 /discord:access group add 846209781206941736 --no-mention
 /discord:access group add 846209781206941736 --allow 184695080709324800,221773638772129792
 /discord:access group rm 846209781206941736
+```
+
+## Guild-wide access
+
+Instead of adding channels one by one, you can allow all channels in a guild at once. This is useful when you run your own server and want the bot to work everywhere without maintaining a per-channel allowlist.
+
+```
+/discord:access guild add 484356839603835064
+```
+
+Channel-level policies (`groups`) take precedence over guild-level policies. If a channel has its own entry in `groups`, that policy applies; otherwise the guild policy is used as a fallback. The same `--no-mention` and `--allow` flags work here.
+
+```
+/discord:access guild add 484356839603835064 --no-mention
+/discord:access guild add 484356839603835064 --allow 184695080709324800
+/discord:access guild rm 484356839603835064
 ```
 
 ## Mention detection
@@ -101,6 +118,8 @@ Configure outbound behavior with `/discord:access set <key> <value>`.
 | `/discord:access policy allowlist` | Set `dmPolicy`. Values: `pairing`, `allowlist`, `disabled`. |
 | `/discord:access group add 846209781206941736` | Enable a guild channel. Flags: `--no-mention`, `--allow id1,id2`. |
 | `/discord:access group rm 846209781206941736` | Disable a guild channel. |
+| `/discord:access guild add 484356839603835064` | Enable all channels in a guild. Flags: `--no-mention`, `--allow id1,id2`. |
+| `/discord:access guild rm 484356839603835064` | Remove guild-wide access. |
 | `/discord:access set ackReaction 🔨` | Set a config key: `ackReaction`, `replyToMode`, `textChunkLimit`, `chunkMode`, `mentionPatterns`. |
 
 ## Config file
@@ -121,6 +140,15 @@ Configure outbound behavior with `/discord:access set <key> <value>`.
       // true: respond only to @mentions and replies.
       "requireMention": true,
       // Restrict triggers to these senders. Empty = any member (subject to requireMention).
+      "allowFrom": []
+    }
+  },
+
+  // Guild-wide access. All channels in these guilds are allowed.
+  // Channel-level groups take precedence over guild-level policy.
+  "guilds": {
+    "484356839603835064": {
+      "requireMention": false,
       "allowFrom": []
     }
   },

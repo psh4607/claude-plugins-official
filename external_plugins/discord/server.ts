@@ -107,6 +107,8 @@ type Access = {
   allowFrom: string[]
   /** Keyed on channel ID (snowflake), not guild ID. One entry per guild channel. */
   groups: Record<string, GroupPolicy>
+  /** Keyed on guild ID (snowflake). Allows all channels in the guild. Channel-level policy takes precedence. */
+  guilds?: Record<string, GroupPolicy>
   pending: Record<string, PendingEntry>
   mentionPatterns?: string[]
   // delivery/UX config — optional, defaults live in the reply handler
@@ -279,6 +281,7 @@ async function gate(msg: Message): Promise<GateResult> {
     ? msg.channel.parentId ?? msg.channelId
     : msg.channelId
   const policy = access.groups[channelId]
+    ?? (msg.guildId ? access.guilds?.[msg.guildId] : undefined)
   if (!policy) return { action: 'drop' }
   const groupAllowFrom = policy.allowFrom ?? []
   const requireMention = policy.requireMention ?? true
@@ -408,6 +411,7 @@ async function fetchAllowedChannel(id: string) {
   } else {
     const key = ch.isThread() ? ch.parentId ?? ch.id : ch.id
     if (key in access.groups) return ch
+    if (ch.guildId && access.guilds?.[ch.guildId]) return ch
   }
   throw new Error(`channel ${id} is not allowlisted — add via /discord:access`)
 }
